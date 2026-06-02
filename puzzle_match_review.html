@@ -1,0 +1,430 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Puzzle Match Review</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --ink: #17202a;
+      --muted: #677483;
+      --line: #d9e0e7;
+      --accent: #1565c0;
+      --bad: #b42318;
+      --ok: #147a3d;
+      --warn-bg: #fff4e5;
+      --radius: 8px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 14px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255,255,255,.96);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 18px;
+      backdrop-filter: blur(8px);
+    }
+    .bar {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 10px;
+      align-items: center;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+    .count {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 3px;
+    }
+    input, select, button, textarea {
+      font: inherit;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+    }
+    input, select {
+      height: 36px;
+      padding: 0 10px;
+    }
+    button {
+      height: 36px;
+      padding: 0 12px;
+      cursor: pointer;
+    }
+    button:hover { border-color: #9aa9b8; }
+    main {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 14px 18px 40px;
+    }
+    .problem-card {
+      display: grid;
+      grid-template-columns: minmax(260px, 360px) minmax(420px, 1fr) 260px;
+      gap: 14px;
+      align-items: start;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 1px 2px rgba(18, 31, 44, .04);
+    }
+    .problem-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .pid {
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .file-name {
+      color: var(--muted);
+      font-size: 11px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+    .image-box {
+      background: #fdfdfd;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      min-height: 180px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .image-box.problem {
+      min-height: 260px;
+    }
+    img {
+      display: block;
+      max-width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+    }
+    .problem img {
+      max-height: 520px;
+    }
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 10px;
+    }
+    .choice {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px;
+      background: #fbfcfd;
+    }
+    .choice-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .choice-label {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: #e8f1fb;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .choice .image-box {
+      min-height: 170px;
+    }
+    .review-panel {
+      display: grid;
+      gap: 8px;
+    }
+    .status {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .status button {
+      font-weight: 700;
+    }
+    .status button.active.ok {
+      border-color: var(--ok);
+      background: #e9f8ef;
+      color: var(--ok);
+    }
+    .status button.active.issue {
+      border-color: var(--bad);
+      background: #fff0ee;
+      color: var(--bad);
+    }
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 8px 10px;
+      resize: vertical;
+    }
+    .jump {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .flag {
+      min-height: 24px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .flag.warn {
+      color: #8a5a00;
+      background: var(--warn-bg);
+      border: 1px solid #ffd28a;
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+    .hidden { display: none; }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    @media (max-width: 980px) {
+      .bar {
+        grid-template-columns: 1fr 1fr;
+      }
+      .problem-card {
+        grid-template-columns: 1fr;
+      }
+      .choices {
+        grid-template-columns: repeat(2, minmax(120px, 1fr));
+      }
+    }
+    @media (max-width: 560px) {
+      header { padding: 10px; }
+      main { padding: 10px; }
+      .bar {
+        grid-template-columns: 1fr;
+      }
+      .choices {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div>
+        <h1>Puzzle Match Review</h1>
+        <div class="count" id="count"></div>
+      </div>
+      <input id="search" type="search" placeholder="Problem ID" />
+      <select id="filter">
+        <option value="all">All</option>
+        <option value="unchecked">Unchecked</option>
+        <option value="ok">OK</option>
+        <option value="issue">Issue</option>
+      </select>
+      <button id="export">Export CSV</button>
+    </div>
+  </header>
+  <main id="list"></main>
+
+  <script>
+    const DATA = [{"id":"212","problem":"puzzle_match/problems/212/question/v1/006446a6-2db9-462b-8835-07cef5c63670_____1___1____.png","problemName":"006446a6-2db9-462b-8835-07cef5c63670_____1___1____.png","choices":[{"label":"1","dir":"913","path":"puzzle_match/choices/212/913/choice/v1/895b569f-7d00-48a5-aa56-b291202b6ba1_____1___1_____1____.png","name":"895b569f-7d00-48a5-aa56-b291202b6ba1_____1___1_____1____.png"},{"label":"2","dir":"914","path":"puzzle_match/choices/212/914/choice/v1/4551bd14-25f7-4a1b-bb8c-0c3b49554397_____1___1_____2.png","name":"4551bd14-25f7-4a1b-bb8c-0c3b49554397_____1___1_____2.png"},{"label":"3","dir":"915","path":"puzzle_match/choices/212/915/choice/v1/f68588b0-84af-4443-8a94-00719518e43e_____1___1_____3.png","name":"f68588b0-84af-4443-8a94-00719518e43e_____1___1_____3.png"},{"label":"4","dir":"916","path":"puzzle_match/choices/212/916/choice/v1/511bc721-8c0f-4b95-b277-7c4e86552524_____1___1_____4.png","name":"511bc721-8c0f-4b95-b277-7c4e86552524_____1___1_____4.png"}]},{"id":"213","problem":"puzzle_match/problems/213/question/v1/c611919a-560c-4f91-acc5-d826d29e4062_____1___2____.png","problemName":"c611919a-560c-4f91-acc5-d826d29e4062_____1___2____.png","choices":[{"label":"1","dir":"917","path":"puzzle_match/choices/213/917/choice/v1/3dda9031-d62c-4bd4-bd72-ed6b4058d4ed_____1___2_____1____.png","name":"3dda9031-d62c-4bd4-bd72-ed6b4058d4ed_____1___2_____1____.png"},{"label":"2","dir":"918","path":"puzzle_match/choices/213/918/choice/v1/effdd58b-20a3-4324-a8a3-3a31b54b541f_____1___2_____2.png","name":"effdd58b-20a3-4324-a8a3-3a31b54b541f_____1___2_____2.png"},{"label":"3","dir":"919","path":"puzzle_match/choices/213/919/choice/v1/5c7356bb-fbc3-46ae-9776-2e61ccb7457f_____1___2_____3.png","name":"5c7356bb-fbc3-46ae-9776-2e61ccb7457f_____1___2_____3.png"},{"label":"4","dir":"920","path":"puzzle_match/choices/213/920/choice/v1/94537497-dba8-4830-8f3c-73bf6e5ec0cf_____1___2_____4.png","name":"94537497-dba8-4830-8f3c-73bf6e5ec0cf_____1___2_____4.png"}]},{"id":"214","problem":"puzzle_match/problems/214/question/v1/091774ae-8c45-465e-962b-4767310d927c_____1___3____.png","problemName":"091774ae-8c45-465e-962b-4767310d927c_____1___3____.png","choices":[{"label":"1","dir":"921","path":"puzzle_match/choices/214/921/choice/v1/4c561c55-a7fd-4232-a02c-90b01a72a843_____1___3_____1____.png","name":"4c561c55-a7fd-4232-a02c-90b01a72a843_____1___3_____1____.png"},{"label":"2","dir":"922","path":"puzzle_match/choices/214/922/choice/v1/2fbccfa2-6e56-4ce6-b436-c47248dbcf1a_____1___3_____2.png","name":"2fbccfa2-6e56-4ce6-b436-c47248dbcf1a_____1___3_____2.png"},{"label":"3","dir":"923","path":"puzzle_match/choices/214/923/choice/v1/79aeaaf4-17ab-476a-bb2e-9b210a58ef04_____1___3_____3.png","name":"79aeaaf4-17ab-476a-bb2e-9b210a58ef04_____1___3_____3.png"},{"label":"4","dir":"924","path":"puzzle_match/choices/214/924/choice/v1/42511e35-cd92-488a-b964-f2b487df046e_____1___3_____4.png","name":"42511e35-cd92-488a-b964-f2b487df046e_____1___3_____4.png"}]},{"id":"215","problem":"puzzle_match/problems/215/question/v1/a28b9430-a216-4dfb-bfb2-7ea493cd5d75_____1___4____.png","problemName":"a28b9430-a216-4dfb-bfb2-7ea493cd5d75_____1___4____.png","choices":[{"label":"1","dir":"925","path":"puzzle_match/choices/215/925/choice/v1/7cc91f7d-f137-4c75-972b-1c87353e7818_____1___4_____1____.png","name":"7cc91f7d-f137-4c75-972b-1c87353e7818_____1___4_____1____.png"},{"label":"2","dir":"926","path":"puzzle_match/choices/215/926/choice/v1/bc0975f0-86b4-4153-9f8d-f3942d9928b6_____1___4_____2.png","name":"bc0975f0-86b4-4153-9f8d-f3942d9928b6_____1___4_____2.png"},{"label":"3","dir":"927","path":"puzzle_match/choices/215/927/choice/v1/50f0b4f6-3174-4ba5-9ab1-2226f4b9e072_____1___4_____3.png","name":"50f0b4f6-3174-4ba5-9ab1-2226f4b9e072_____1___4_____3.png"},{"label":"4","dir":"928","path":"puzzle_match/choices/215/928/choice/v1/0d3063b5-f3ef-4def-b69b-41f915e37af3_____1___4_____4.png","name":"0d3063b5-f3ef-4def-b69b-41f915e37af3_____1___4_____4.png"}]},{"id":"216","problem":"puzzle_match/problems/216/question/v1/1ec63c0e-aa79-4b3c-934a-91916c810f81_____1___5____.png","problemName":"1ec63c0e-aa79-4b3c-934a-91916c810f81_____1___5____.png","choices":[{"label":"1","dir":"929","path":"puzzle_match/choices/216/929/choice/v1/6f7a80cd-194e-47d6-b87d-90b4f81490c5_____1___5_____1____.png","name":"6f7a80cd-194e-47d6-b87d-90b4f81490c5_____1___5_____1____.png"},{"label":"2","dir":"930","path":"puzzle_match/choices/216/930/choice/v1/72400467-9c92-4a9e-9d6d-d018d81853d9_____1___5_____2.png","name":"72400467-9c92-4a9e-9d6d-d018d81853d9_____1___5_____2.png"},{"label":"3","dir":"931","path":"puzzle_match/choices/216/931/choice/v1/780570c5-483a-4c28-8191-b598c0254d9c_____1___5_____3.png","name":"780570c5-483a-4c28-8191-b598c0254d9c_____1___5_____3.png"},{"label":"4","dir":"932","path":"puzzle_match/choices/216/932/choice/v1/f67a7e7f-ce00-4787-983d-03e8c64562bd_____1___5_____4.png","name":"f67a7e7f-ce00-4787-983d-03e8c64562bd_____1___5_____4.png"}]},{"id":"217","problem":"puzzle_match/problems/217/question/v1/9f928851-f581-43c3-bf35-7e65f29f78db_____1___6____.png","problemName":"9f928851-f581-43c3-bf35-7e65f29f78db_____1___6____.png","choices":[{"label":"1","dir":"933","path":"puzzle_match/choices/217/933/choice/v1/238a8ada-cc86-4dac-a029-4438b6916f04_____1___6_____1____.png","name":"238a8ada-cc86-4dac-a029-4438b6916f04_____1___6_____1____.png"},{"label":"2","dir":"934","path":"puzzle_match/choices/217/934/choice/v1/76a3951f-28d1-4730-9975-0648e24bdc86_____1___6_____2.png","name":"76a3951f-28d1-4730-9975-0648e24bdc86_____1___6_____2.png"},{"label":"3","dir":"935","path":"puzzle_match/choices/217/935/choice/v1/5ab5b1ce-d73f-45b6-9cd4-7c26b45be159_____1___6_____3.png","name":"5ab5b1ce-d73f-45b6-9cd4-7c26b45be159_____1___6_____3.png"},{"label":"4","dir":"936","path":"puzzle_match/choices/217/936/choice/v1/1b0b4e2d-4e3a-4db7-be38-45ea7985e002_____1___6_____4.png","name":"1b0b4e2d-4e3a-4db7-be38-45ea7985e002_____1___6_____4.png"}]},{"id":"218","problem":"puzzle_match/problems/218/question/v1/54bb2fbd-f8b9-466d-97ea-e2e0e59f833b_____1___7____.png","problemName":"54bb2fbd-f8b9-466d-97ea-e2e0e59f833b_____1___7____.png","choices":[{"label":"1","dir":"937","path":"puzzle_match/choices/218/937/choice/v1/c503335f-7ece-4b44-9397-0d32583266b8_____1___7_____1____.png","name":"c503335f-7ece-4b44-9397-0d32583266b8_____1___7_____1____.png"},{"label":"2","dir":"938","path":"puzzle_match/choices/218/938/choice/v1/3ea3e0d3-50ae-49fa-9c47-0493859b08e8_____1___7_____2.png","name":"3ea3e0d3-50ae-49fa-9c47-0493859b08e8_____1___7_____2.png"},{"label":"3","dir":"939","path":"puzzle_match/choices/218/939/choice/v1/a6a8e554-b915-48d4-a013-5c7b0f1c4ea9_____1___7_____3.png","name":"a6a8e554-b915-48d4-a013-5c7b0f1c4ea9_____1___7_____3.png"},{"label":"4","dir":"940","path":"puzzle_match/choices/218/940/choice/v1/7df9f66d-f5d3-4b23-9459-1612d7da892c_____1___7_____4.png","name":"7df9f66d-f5d3-4b23-9459-1612d7da892c_____1___7_____4.png"}]},{"id":"219","problem":"puzzle_match/problems/219/question/v1/d6e676e2-1e52-4922-b5dc-315912e53a11_____1___8____.png","problemName":"d6e676e2-1e52-4922-b5dc-315912e53a11_____1___8____.png","choices":[{"label":"1","dir":"941","path":"puzzle_match/choices/219/941/choice/v1/264e0d71-ed4a-4c2d-95a5-0a69ec9ce63a_____1___8_____1____.png","name":"264e0d71-ed4a-4c2d-95a5-0a69ec9ce63a_____1___8_____1____.png"},{"label":"2","dir":"942","path":"puzzle_match/choices/219/942/choice/v1/b2a579eb-c2dd-4ebd-9974-8cb433794916_____1___8_____2.png","name":"b2a579eb-c2dd-4ebd-9974-8cb433794916_____1___8_____2.png"},{"label":"3","dir":"943","path":"puzzle_match/choices/219/943/choice/v1/2f37d38c-433a-4d18-8e8c-e84c4fd2b014_____1___8_____3.png","name":"2f37d38c-433a-4d18-8e8c-e84c4fd2b014_____1___8_____3.png"},{"label":"4","dir":"944","path":"puzzle_match/choices/219/944/choice/v1/6060d584-7f7c-4360-bc13-f37c18b98b7d_____1___8_____4.png","name":"6060d584-7f7c-4360-bc13-f37c18b98b7d_____1___8_____4.png"}]},{"id":"220","problem":"puzzle_match/problems/220/question/v1/f5fc84f9-4bf1-44c5-b2d6-db72c8b0b8d0_____1___9____.png","problemName":"f5fc84f9-4bf1-44c5-b2d6-db72c8b0b8d0_____1___9____.png","choices":[{"label":"1","dir":"945","path":"puzzle_match/choices/220/945/choice/v1/6c5e7156-38a5-480e-aeb5-e16224a7ad99_____1___9_____1____.png","name":"6c5e7156-38a5-480e-aeb5-e16224a7ad99_____1___9_____1____.png"},{"label":"2","dir":"946","path":"puzzle_match/choices/220/946/choice/v1/e80ea156-fe32-4d01-8f00-5f92850f445a_____1___9_____2.png","name":"e80ea156-fe32-4d01-8f00-5f92850f445a_____1___9_____2.png"},{"label":"3","dir":"947","path":"puzzle_match/choices/220/947/choice/v1/bcaacfc3-4605-4a69-82f0-45979c253ca4_____1___9_____3.png","name":"bcaacfc3-4605-4a69-82f0-45979c253ca4_____1___9_____3.png"},{"label":"4","dir":"948","path":"puzzle_match/choices/220/948/choice/v1/95c4170e-f691-481b-9ad6-e534d113effc_____1___9_____4.png","name":"95c4170e-f691-481b-9ad6-e534d113effc_____1___9_____4.png"}]},{"id":"221","problem":"puzzle_match/problems/221/question/v1/108fc39d-b819-4f28-928e-39ec4e56f840_____1___10____.png","problemName":"108fc39d-b819-4f28-928e-39ec4e56f840_____1___10____.png","choices":[{"label":"1","dir":"949","path":"puzzle_match/choices/221/949/choice/v1/3a9a7aee-4f49-4a2e-a354-257c3d79ae58_____1___10_____1____.png","name":"3a9a7aee-4f49-4a2e-a354-257c3d79ae58_____1___10_____1____.png"},{"label":"2","dir":"950","path":"puzzle_match/choices/221/950/choice/v1/900c4413-bd26-4336-aaab-65430dde5db3_____1___10_____2.png","name":"900c4413-bd26-4336-aaab-65430dde5db3_____1___10_____2.png"},{"label":"3","dir":"951","path":"puzzle_match/choices/221/951/choice/v1/39e48fa1-529b-4762-841a-d95b3b97dd6d_____1___10_____3.png","name":"39e48fa1-529b-4762-841a-d95b3b97dd6d_____1___10_____3.png"},{"label":"4","dir":"952","path":"puzzle_match/choices/221/952/choice/v1/e713d806-0b0a-4651-ab83-b072356772b7_____1___10_____4.png","name":"e713d806-0b0a-4651-ab83-b072356772b7_____1___10_____4.png"}]},{"id":"222","problem":"puzzle_match/problems/222/question/v1/cccbc522-5d25-4b36-b921-4c280f1008a3_____2___1____.png","problemName":"cccbc522-5d25-4b36-b921-4c280f1008a3_____2___1____.png","choices":[{"label":"1","dir":"953","path":"puzzle_match/choices/222/953/choice/v1/382d3b42-94ac-4c96-b2b4-49dc4be969a3_____2___1_____1____.png","name":"382d3b42-94ac-4c96-b2b4-49dc4be969a3_____2___1_____1____.png"},{"label":"2","dir":"954","path":"puzzle_match/choices/222/954/choice/v1/f243330d-970e-47e1-a726-d727ab1f03fb_____2___1_____2.png","name":"f243330d-970e-47e1-a726-d727ab1f03fb_____2___1_____2.png"},{"label":"3","dir":"955","path":"puzzle_match/choices/222/955/choice/v1/a3e73fb0-1f20-48cd-8147-953f923093bd_____2___1_____3.png","name":"a3e73fb0-1f20-48cd-8147-953f923093bd_____2___1_____3.png"},{"label":"4","dir":"956","path":"puzzle_match/choices/222/956/choice/v1/f851ba3e-7e49-41a9-9f79-cd35f161fe8b_____2___1_____4.png","name":"f851ba3e-7e49-41a9-9f79-cd35f161fe8b_____2___1_____4.png"}]},{"id":"223","problem":"puzzle_match/problems/223/question/v1/a84b8b48-c2ce-42d2-a2e3-24e870e4e1cd_____2___2____.png","problemName":"a84b8b48-c2ce-42d2-a2e3-24e870e4e1cd_____2___2____.png","choices":[{"label":"1","dir":"957","path":"puzzle_match/choices/223/957/choice/v1/1ad52a5d-1324-47d5-96f4-7c901c353927_____2___2_____1____.png","name":"1ad52a5d-1324-47d5-96f4-7c901c353927_____2___2_____1____.png"},{"label":"2","dir":"958","path":"puzzle_match/choices/223/958/choice/v1/e65c859c-e980-4e1a-a7c6-08954bc16c54_____2___2_____2.png","name":"e65c859c-e980-4e1a-a7c6-08954bc16c54_____2___2_____2.png"},{"label":"3","dir":"959","path":"puzzle_match/choices/223/959/choice/v1/e65ed642-ffa8-4cb6-9ce6-e0a96346804c_____2___2_____3.png","name":"e65ed642-ffa8-4cb6-9ce6-e0a96346804c_____2___2_____3.png"},{"label":"4","dir":"960","path":"puzzle_match/choices/223/960/choice/v1/7d4d2830-b8f2-4243-9e10-68c6aa1ee54f_____2___2_____4.png","name":"7d4d2830-b8f2-4243-9e10-68c6aa1ee54f_____2___2_____4.png"}]},{"id":"224","problem":"puzzle_match/problems/224/question/v1/49d10e6d-d297-4cf6-ac11-e3eb4c70023a_____2___3____.png","problemName":"49d10e6d-d297-4cf6-ac11-e3eb4c70023a_____2___3____.png","choices":[{"label":"1","dir":"961","path":"puzzle_match/choices/224/961/choice/v1/b1e41f88-faec-4b67-9cf4-fb70859e82a4_____2___3_____1____.png","name":"b1e41f88-faec-4b67-9cf4-fb70859e82a4_____2___3_____1____.png"},{"label":"2","dir":"962","path":"puzzle_match/choices/224/962/choice/v1/5cd07293-0ab4-46a6-a4b2-7ae8a166f145_____2___3_____2.png","name":"5cd07293-0ab4-46a6-a4b2-7ae8a166f145_____2___3_____2.png"},{"label":"3","dir":"963","path":"puzzle_match/choices/224/963/choice/v1/9af08cc1-9490-4be1-8b82-8ff88c9b742a_____2___3_____3.png","name":"9af08cc1-9490-4be1-8b82-8ff88c9b742a_____2___3_____3.png"},{"label":"4","dir":"964","path":"puzzle_match/choices/224/964/choice/v1/9030ffc6-25ee-4cff-9ee9-17cbaebd2faa_____2___3_____4.png","name":"9030ffc6-25ee-4cff-9ee9-17cbaebd2faa_____2___3_____4.png"}]},{"id":"225","problem":"puzzle_match/problems/225/question/v1/f097c9ca-7b7f-4f5e-bd42-6e4e44624730_____2___4____.png","problemName":"f097c9ca-7b7f-4f5e-bd42-6e4e44624730_____2___4____.png","choices":[{"label":"1","dir":"965","path":"puzzle_match/choices/225/965/choice/v1/af458693-125c-4e31-ad70-290ecfad3abe_____2___4_____1____.png","name":"af458693-125c-4e31-ad70-290ecfad3abe_____2___4_____1____.png"},{"label":"2","dir":"966","path":"puzzle_match/choices/225/966/choice/v1/748b3682-b95c-442d-8cf7-c15573b8b377_____2___4_____2.png","name":"748b3682-b95c-442d-8cf7-c15573b8b377_____2___4_____2.png"},{"label":"3","dir":"967","path":"puzzle_match/choices/225/967/choice/v1/ea18f79c-3cf3-46c0-b8d9-cc73cef4b355_____2___4_____3.png","name":"ea18f79c-3cf3-46c0-b8d9-cc73cef4b355_____2___4_____3.png"},{"label":"4","dir":"968","path":"puzzle_match/choices/225/968/choice/v1/f99ca16a-73c8-4299-aacc-3e699aadea5b_____2___4_____4.png","name":"f99ca16a-73c8-4299-aacc-3e699aadea5b_____2___4_____4.png"}]},{"id":"226","problem":"puzzle_match/problems/226/question/v1/05e9d051-166c-484f-a8f2-ac5eeb7c86bf_____2___5____.png","problemName":"05e9d051-166c-484f-a8f2-ac5eeb7c86bf_____2___5____.png","choices":[{"label":"1","dir":"969","path":"puzzle_match/choices/226/969/choice/v1/50c86569-ce2e-402f-af24-bc3fa152e9cb_____2___5_____1____.png","name":"50c86569-ce2e-402f-af24-bc3fa152e9cb_____2___5_____1____.png"},{"label":"2","dir":"970","path":"puzzle_match/choices/226/970/choice/v1/9217c084-8a4c-4a20-8542-de6d60e0a790_____2___5_____2.png","name":"9217c084-8a4c-4a20-8542-de6d60e0a790_____2___5_____2.png"},{"label":"3","dir":"971","path":"puzzle_match/choices/226/971/choice/v1/af22177b-26a9-4d2e-bc5c-180530d66432_____2___5_____3.png","name":"af22177b-26a9-4d2e-bc5c-180530d66432_____2___5_____3.png"},{"label":"4","dir":"972","path":"puzzle_match/choices/226/972/choice/v1/bbe0d4b9-6d01-4e38-989a-bcb5de9d8948_____2___5_____4.png","name":"bbe0d4b9-6d01-4e38-989a-bcb5de9d8948_____2___5_____4.png"}]},{"id":"227","problem":"puzzle_match/problems/227/question/v1/18b7fd2c-dd1a-4c11-af22-e8123bda04a7_____2___6____.png","problemName":"18b7fd2c-dd1a-4c11-af22-e8123bda04a7_____2___6____.png","choices":[{"label":"1","dir":"973","path":"puzzle_match/choices/227/973/choice/v1/df513d6c-33ac-4731-aae2-88bda6567280_____2___6_____1____.png","name":"df513d6c-33ac-4731-aae2-88bda6567280_____2___6_____1____.png"},{"label":"2","dir":"974","path":"puzzle_match/choices/227/974/choice/v1/1410a560-7782-4e3b-9e1e-a2ee17522ed3_____2___6_____2.png","name":"1410a560-7782-4e3b-9e1e-a2ee17522ed3_____2___6_____2.png"},{"label":"3","dir":"975","path":"puzzle_match/choices/227/975/choice/v1/f99d4317-bdea-49b8-9d0d-626a3f484c49_____2___6_____3.png","name":"f99d4317-bdea-49b8-9d0d-626a3f484c49_____2___6_____3.png"},{"label":"4","dir":"976","path":"puzzle_match/choices/227/976/choice/v1/d2518af5-bf77-4b71-950d-1fe6274fb783_____2___6_____4.png","name":"d2518af5-bf77-4b71-950d-1fe6274fb783_____2___6_____4.png"}]},{"id":"228","problem":"puzzle_match/problems/228/question/v1/eda325f8-c959-4ae6-a3ba-092c0fe55b69_____2___7____.png","problemName":"eda325f8-c959-4ae6-a3ba-092c0fe55b69_____2___7____.png","choices":[{"label":"1","dir":"977","path":"puzzle_match/choices/228/977/choice/v1/96762677-3e25-4539-abc0-b6510c331f88_____2___7_____1____.png","name":"96762677-3e25-4539-abc0-b6510c331f88_____2___7_____1____.png"},{"label":"2","dir":"978","path":"puzzle_match/choices/228/978/choice/v1/0b0f5aad-3c12-4a16-84de-3db945fa95ce_____2___7_____2.png","name":"0b0f5aad-3c12-4a16-84de-3db945fa95ce_____2___7_____2.png"},{"label":"3","dir":"979","path":"puzzle_match/choices/228/979/choice/v1/2ac35b51-f2f8-44d3-9c83-f37f50fc352a_____2___7_____3.png","name":"2ac35b51-f2f8-44d3-9c83-f37f50fc352a_____2___7_____3.png"},{"label":"4","dir":"980","path":"puzzle_match/choices/228/980/choice/v1/6fbda9f8-59c3-44f6-96d7-c3f07f590861_____2___7_____4.png","name":"6fbda9f8-59c3-44f6-96d7-c3f07f590861_____2___7_____4.png"}]},{"id":"229","problem":"puzzle_match/problems/229/question/v1/e0996089-eb01-4601-bea8-76b08e14d484_____2___8____.png","problemName":"e0996089-eb01-4601-bea8-76b08e14d484_____2___8____.png","choices":[{"label":"1","dir":"981","path":"puzzle_match/choices/229/981/choice/v1/0ae636fb-c01b-4502-8bef-da9f504ae8e3_____2___8_____1____.png","name":"0ae636fb-c01b-4502-8bef-da9f504ae8e3_____2___8_____1____.png"},{"label":"2","dir":"982","path":"puzzle_match/choices/229/982/choice/v1/16ecf23c-1cfc-4f9c-a5a8-7fcf6ab88448_____2___8_____2.png","name":"16ecf23c-1cfc-4f9c-a5a8-7fcf6ab88448_____2___8_____2.png"},{"label":"3","dir":"983","path":"puzzle_match/choices/229/983/choice/v1/ef8bbbe8-1783-4558-bace-3fe01604a687_____2___8_____3.png","name":"ef8bbbe8-1783-4558-bace-3fe01604a687_____2___8_____3.png"},{"label":"4","dir":"984","path":"puzzle_match/choices/229/984/choice/v1/25ceafad-7f3d-46b8-b145-80f64dd02dab_____2___8_____4.png","name":"25ceafad-7f3d-46b8-b145-80f64dd02dab_____2___8_____4.png"}]},{"id":"230","problem":"puzzle_match/problems/230/question/v1/77a74ac5-78d3-48de-b77d-7709e5395266_____2___9____.png","problemName":"77a74ac5-78d3-48de-b77d-7709e5395266_____2___9____.png","choices":[{"label":"1","dir":"985","path":"puzzle_match/choices/230/985/choice/v1/21e3e9d3-28b0-4005-a94a-b480507394d3_____2___9_____1____.png","name":"21e3e9d3-28b0-4005-a94a-b480507394d3_____2___9_____1____.png"},{"label":"2","dir":"986","path":"puzzle_match/choices/230/986/choice/v1/9be600ce-5953-4d4f-8406-0ec0cfbed138_____2___9_____2.png","name":"9be600ce-5953-4d4f-8406-0ec0cfbed138_____2___9_____2.png"},{"label":"3","dir":"987","path":"puzzle_match/choices/230/987/choice/v1/e50a72bd-5e43-4c55-a64f-0e32ed983391_____2___9_____3.png","name":"e50a72bd-5e43-4c55-a64f-0e32ed983391_____2___9_____3.png"},{"label":"4","dir":"988","path":"puzzle_match/choices/230/988/choice/v1/5430aba3-ef49-4bce-9e67-7f26107c8272_____2___9_____4.png","name":"5430aba3-ef49-4bce-9e67-7f26107c8272_____2___9_____4.png"}]},{"id":"231","problem":"puzzle_match/problems/231/question/v1/c59890a3-ba6d-40eb-8993-7740fc16f8c4_____2___10____.png","problemName":"c59890a3-ba6d-40eb-8993-7740fc16f8c4_____2___10____.png","choices":[{"label":"1","dir":"989","path":"puzzle_match/choices/231/989/choice/v1/c8fb2827-7bd3-4d19-a5c5-5eeaae416784_____2___10_____1____.png","name":"c8fb2827-7bd3-4d19-a5c5-5eeaae416784_____2___10_____1____.png"},{"label":"2","dir":"990","path":"puzzle_match/choices/231/990/choice/v1/0f070232-6ea3-4301-be83-8a62b7f655ae_____2___10_____2.png","name":"0f070232-6ea3-4301-be83-8a62b7f655ae_____2___10_____2.png"},{"label":"3","dir":"991","path":"puzzle_match/choices/231/991/choice/v1/ea143e9f-4451-451f-b327-2dee643cc2f1_____2___10_____3.png","name":"ea143e9f-4451-451f-b327-2dee643cc2f1_____2___10_____3.png"},{"label":"4","dir":"992","path":"puzzle_match/choices/231/992/choice/v1/8689f1f1-9f7d-4136-9342-a7f138c32435_____2___10_____4.png","name":"8689f1f1-9f7d-4136-9342-a7f138c32435_____2___10_____4.png"}]},{"id":"232","problem":"puzzle_match/problems/232/question/v1/e88df337-1b13-4b1d-b9ed-e873dcc4c5aa_____3___1____.png","problemName":"e88df337-1b13-4b1d-b9ed-e873dcc4c5aa_____3___1____.png","choices":[{"label":"1","dir":"993","path":"puzzle_match/choices/232/993/choice/v1/d7e51532-8137-4e4d-ab25-0681c259f0fd_____3___1_____1____.png","name":"d7e51532-8137-4e4d-ab25-0681c259f0fd_____3___1_____1____.png"},{"label":"2","dir":"994","path":"puzzle_match/choices/232/994/choice/v1/64f505c8-c9be-4760-8ec0-c285e08dec37_____3___1_____2.png","name":"64f505c8-c9be-4760-8ec0-c285e08dec37_____3___1_____2.png"},{"label":"3","dir":"995","path":"puzzle_match/choices/232/995/choice/v1/39197f56-203b-4fb7-b8bd-39f81b27b19d_____3___1_____3.png","name":"39197f56-203b-4fb7-b8bd-39f81b27b19d_____3___1_____3.png"},{"label":"4","dir":"996","path":"puzzle_match/choices/232/996/choice/v1/2bbf6eee-ce78-4cde-85df-11147e8ca25e_____3___1_____4.png","name":"2bbf6eee-ce78-4cde-85df-11147e8ca25e_____3___1_____4.png"}]},{"id":"233","problem":"puzzle_match/problems/233/question/v1/94f4efba-4b49-4c5a-a22f-81bca4d3949b_____3___2____.png","problemName":"94f4efba-4b49-4c5a-a22f-81bca4d3949b_____3___2____.png","choices":[{"label":"1","dir":"997","path":"puzzle_match/choices/233/997/choice/v1/f88e611f-cd8a-47af-bdcb-14f6c04c7676_____3___2_____1____.png","name":"f88e611f-cd8a-47af-bdcb-14f6c04c7676_____3___2_____1____.png"},{"label":"2","dir":"998","path":"puzzle_match/choices/233/998/choice/v1/623f6310-e675-43a5-b6f3-5f3e0a961709_____3___2_____2.png","name":"623f6310-e675-43a5-b6f3-5f3e0a961709_____3___2_____2.png"},{"label":"3","dir":"999","path":"puzzle_match/choices/233/999/choice/v1/15cb3800-1052-4af6-b1f0-20137c8db463_____3___2_____3.png","name":"15cb3800-1052-4af6-b1f0-20137c8db463_____3___2_____3.png"},{"label":"4","dir":"1000","path":"puzzle_match/choices/233/1000/choice/v1/623d0b4d-5287-4523-92d3-315a96ffbbef_____3___2_____4.png","name":"623d0b4d-5287-4523-92d3-315a96ffbbef_____3___2_____4.png"}]},{"id":"234","problem":"puzzle_match/problems/234/question/v1/c3ba2786-5a23-4cd7-97a1-1fde32ffc915_____3___3____.png","problemName":"c3ba2786-5a23-4cd7-97a1-1fde32ffc915_____3___3____.png","choices":[{"label":"1","dir":"1001","path":"puzzle_match/choices/234/1001/choice/v1/af8759ac-8776-4c87-9691-66bb9e834222_____3___3_____1____.png","name":"af8759ac-8776-4c87-9691-66bb9e834222_____3___3_____1____.png"},{"label":"2","dir":"1002","path":"puzzle_match/choices/234/1002/choice/v1/89257130-438b-4f7c-be93-d6803dfd1a1d_____3___3_____2.png","name":"89257130-438b-4f7c-be93-d6803dfd1a1d_____3___3_____2.png"},{"label":"3","dir":"1003","path":"puzzle_match/choices/234/1003/choice/v1/3141379b-0a5f-4953-b661-4496678d9a67_____3___3_____3.png","name":"3141379b-0a5f-4953-b661-4496678d9a67_____3___3_____3.png"},{"label":"4","dir":"1004","path":"puzzle_match/choices/234/1004/choice/v1/b6a5e4d6-c3d9-4b3c-8887-337ba89cffe3_____3___3_____4.png","name":"b6a5e4d6-c3d9-4b3c-8887-337ba89cffe3_____3___3_____4.png"}]},{"id":"235","problem":"puzzle_match/problems/235/question/v1/a057ae5d-b95f-4441-8185-e10ae4e70ead_____3___4____.png","problemName":"a057ae5d-b95f-4441-8185-e10ae4e70ead_____3___4____.png","choices":[{"label":"1","dir":"1005","path":"puzzle_match/choices/235/1005/choice/v1/7f4c9792-e476-4631-ba36-4b67433e8a4a_____3___4_____1____.png","name":"7f4c9792-e476-4631-ba36-4b67433e8a4a_____3___4_____1____.png"},{"label":"2","dir":"1006","path":"puzzle_match/choices/235/1006/choice/v1/9168f234-7a3a-48d6-8c79-099f57ad5103_____3___4_____2.png","name":"9168f234-7a3a-48d6-8c79-099f57ad5103_____3___4_____2.png"},{"label":"3","dir":"1007","path":"puzzle_match/choices/235/1007/choice/v1/e7698c51-c1a4-44ba-9e41-2a1a3b9a7b8c_____3___4_____3.png","name":"e7698c51-c1a4-44ba-9e41-2a1a3b9a7b8c_____3___4_____3.png"},{"label":"4","dir":"1008","path":"puzzle_match/choices/235/1008/choice/v1/3eb13913-9b7e-4d30-837f-e3e552ba27ca_____3___4_____4.png","name":"3eb13913-9b7e-4d30-837f-e3e552ba27ca_____3___4_____4.png"}]},{"id":"236","problem":"puzzle_match/problems/236/question/v1/d59a8576-65cd-4edf-9114-d38248e6a722_____3___5____.png","problemName":"d59a8576-65cd-4edf-9114-d38248e6a722_____3___5____.png","choices":[{"label":"1","dir":"1009","path":"puzzle_match/choices/236/1009/choice/v1/6b41d7c7-49f0-43ea-a7cf-58b4b8144177_____3___5_____1____.png","name":"6b41d7c7-49f0-43ea-a7cf-58b4b8144177_____3___5_____1____.png"},{"label":"2","dir":"1010","path":"puzzle_match/choices/236/1010/choice/v1/6c89a12f-46a3-4ecf-bbe4-6c08710eb5b2_____3___5_____2.png","name":"6c89a12f-46a3-4ecf-bbe4-6c08710eb5b2_____3___5_____2.png"},{"label":"3","dir":"1011","path":"puzzle_match/choices/236/1011/choice/v1/debbf94c-fbc3-4e5f-9ebc-b8413cfca76d_____3___5_____3.png","name":"debbf94c-fbc3-4e5f-9ebc-b8413cfca76d_____3___5_____3.png"},{"label":"4","dir":"1012","path":"puzzle_match/choices/236/1012/choice/v1/eff83fc1-9688-43de-9f39-eded324a4b88_____3___5_____4.png","name":"eff83fc1-9688-43de-9f39-eded324a4b88_____3___5_____4.png"}]},{"id":"237","problem":"puzzle_match/problems/237/question/v1/08487bf1-3850-4737-8852-b11cb93767d2_____3___6____.png","problemName":"08487bf1-3850-4737-8852-b11cb93767d2_____3___6____.png","choices":[{"label":"1","dir":"1013","path":"puzzle_match/choices/237/1013/choice/v1/69cab1a9-9f03-41ca-b012-49073d2d77c3_____3___6_____1____.png","name":"69cab1a9-9f03-41ca-b012-49073d2d77c3_____3___6_____1____.png"},{"label":"2","dir":"1014","path":"puzzle_match/choices/237/1014/choice/v1/9f077c78-c24f-48d0-9a1d-f8d611541e99_____3___6_____2.png","name":"9f077c78-c24f-48d0-9a1d-f8d611541e99_____3___6_____2.png"},{"label":"3","dir":"1015","path":"puzzle_match/choices/237/1015/choice/v1/67b8b2aa-183f-4125-a2b5-0e6b29c9e613_____3___6_____3.png","name":"67b8b2aa-183f-4125-a2b5-0e6b29c9e613_____3___6_____3.png"},{"label":"4","dir":"1016","path":"puzzle_match/choices/237/1016/choice/v1/d707ccef-eaac-4db0-8a7a-2736b5d0c50b_____3___6_____4.png","name":"d707ccef-eaac-4db0-8a7a-2736b5d0c50b_____3___6_____4.png"}]},{"id":"238","problem":"puzzle_match/problems/238/question/v1/a36ac41b-c8b4-48e6-968f-c8e29ef71665_____3___7____.png","problemName":"a36ac41b-c8b4-48e6-968f-c8e29ef71665_____3___7____.png","choices":[{"label":"1","dir":"1017","path":"puzzle_match/choices/238/1017/choice/v1/e04e13d8-493f-4141-b3da-72d76245c47c_____3___7_____1____.png","name":"e04e13d8-493f-4141-b3da-72d76245c47c_____3___7_____1____.png"},{"label":"2","dir":"1018","path":"puzzle_match/choices/238/1018/choice/v1/2a371e64-f4aa-458a-b846-262407105d1c_____3___7_____2.png","name":"2a371e64-f4aa-458a-b846-262407105d1c_____3___7_____2.png"},{"label":"3","dir":"1019","path":"puzzle_match/choices/238/1019/choice/v1/f4f6930a-336e-4bc9-9a54-2b0926526bf6_____3___7_____3.png","name":"f4f6930a-336e-4bc9-9a54-2b0926526bf6_____3___7_____3.png"},{"label":"4","dir":"1020","path":"puzzle_match/choices/238/1020/choice/v1/26484c94-36c9-4986-aebd-a5a372f97a71_____3___7_____4.png","name":"26484c94-36c9-4986-aebd-a5a372f97a71_____3___7_____4.png"}]},{"id":"239","problem":"puzzle_match/problems/239/question/v1/1d89f989-c2f5-4022-9ddf-b8e40f8d9abb_____3___8____.png","problemName":"1d89f989-c2f5-4022-9ddf-b8e40f8d9abb_____3___8____.png","choices":[{"label":"1","dir":"1021","path":"puzzle_match/choices/239/1021/choice/v1/5a41d086-9e05-4c81-aa46-22e9beb37661_____3___8_____1____.png","name":"5a41d086-9e05-4c81-aa46-22e9beb37661_____3___8_____1____.png"},{"label":"2","dir":"1022","path":"puzzle_match/choices/239/1022/choice/v1/98165070-1d95-4f0d-834b-0946a9cae38e_____3___8_____2.png","name":"98165070-1d95-4f0d-834b-0946a9cae38e_____3___8_____2.png"},{"label":"3","dir":"1023","path":"puzzle_match/choices/239/1023/choice/v1/14b1eab9-78c7-41d4-9e83-2ae62c935348_____3___8_____3.png","name":"14b1eab9-78c7-41d4-9e83-2ae62c935348_____3___8_____3.png"},{"label":"4","dir":"1024","path":"puzzle_match/choices/239/1024/choice/v1/41bfacb9-bb6f-40ef-8e7c-14e76927e882_____3___8_____4.png","name":"41bfacb9-bb6f-40ef-8e7c-14e76927e882_____3___8_____4.png"}]},{"id":"240","problem":"puzzle_match/problems/240/question/v1/58046259-0899-46ad-9b3e-c73ea4520b99_____3___9____.png","problemName":"58046259-0899-46ad-9b3e-c73ea4520b99_____3___9____.png","choices":[{"label":"1","dir":"1025","path":"puzzle_match/choices/240/1025/choice/v1/fd6d7430-62ed-4077-a405-18647dd5da25_____3___9_____1____.png","name":"fd6d7430-62ed-4077-a405-18647dd5da25_____3___9_____1____.png"},{"label":"2","dir":"1026","path":"puzzle_match/choices/240/1026/choice/v1/0596a146-a7d5-4cb2-a9b3-9c75a1f7322b_____3___9_____2.png","name":"0596a146-a7d5-4cb2-a9b3-9c75a1f7322b_____3___9_____2.png"},{"label":"3","dir":"1027","path":"puzzle_match/choices/240/1027/choice/v1/754a550c-33fb-4a54-b43d-d3718791349a_____3___9_____3.png","name":"754a550c-33fb-4a54-b43d-d3718791349a_____3___9_____3.png"},{"label":"4","dir":"1028","path":"puzzle_match/choices/240/1028/choice/v1/223908cd-2e19-4131-976d-2a8d5964c0dc_____3___9_____4.png","name":"223908cd-2e19-4131-976d-2a8d5964c0dc_____3___9_____4.png"}]},{"id":"241","problem":"puzzle_match/problems/241/question/v1/dd89e469-9816-4bc0-beb4-c1987eb89449_____3___10____.png","problemName":"dd89e469-9816-4bc0-beb4-c1987eb89449_____3___10____.png","choices":[{"label":"1","dir":"1029","path":"puzzle_match/choices/241/1029/choice/v1/9b3aea1b-eee4-40b3-b64b-a19e131904da_____3___10_____1____.png","name":"9b3aea1b-eee4-40b3-b64b-a19e131904da_____3___10_____1____.png"},{"label":"2","dir":"1030","path":"puzzle_match/choices/241/1030/choice/v1/52de1249-29e5-4a91-8924-0f304bce4c7b_____3___10_____2.png","name":"52de1249-29e5-4a91-8924-0f304bce4c7b_____3___10_____2.png"},{"label":"3","dir":"1031","path":"puzzle_match/choices/241/1031/choice/v1/5edcdbb8-8283-48fc-83ad-6a143791f2ba_____3___10_____3.png","name":"5edcdbb8-8283-48fc-83ad-6a143791f2ba_____3___10_____3.png"},{"label":"4","dir":"1032","path":"puzzle_match/choices/241/1032/choice/v1/50dd5fad-f2bc-41d2-959e-795ee193ddee_____3___10_____4.png","name":"50dd5fad-f2bc-41d2-959e-795ee193ddee_____3___10_____4.png"}]},{"id":"384","problem":"puzzle_match/problems/384/question/v1/04206ec4-440c-4101-ba49-7151db8110ca_____1___11____.png","problemName":"04206ec4-440c-4101-ba49-7151db8110ca_____1___11____.png","choices":[{"label":"1","dir":"2181","path":"puzzle_match/choices/384/2181/choice/v1/f286c52d-b8f2-41b8-b65d-cee7477d1518_____1___11_____1____.png","name":"f286c52d-b8f2-41b8-b65d-cee7477d1518_____1___11_____1____.png"},{"label":"2","dir":"2182","path":"puzzle_match/choices/384/2182/choice/v1/bcbc713f-a131-45cd-9339-da2b1e05aae8_____1___11_____2.png","name":"bcbc713f-a131-45cd-9339-da2b1e05aae8_____1___11_____2.png"},{"label":"3","dir":"2183","path":"puzzle_match/choices/384/2183/choice/v1/fc4a14fd-a450-498b-800b-6d2a97fa69c2_____1___11_____3.png","name":"fc4a14fd-a450-498b-800b-6d2a97fa69c2_____1___11_____3.png"},{"label":"4","dir":"2184","path":"puzzle_match/choices/384/2184/choice/v1/c939af8f-5065-4041-be03-71b14e472be6_____1___11_____4.png","name":"c939af8f-5065-4041-be03-71b14e472be6_____1___11_____4.png"}]},{"id":"385","problem":"puzzle_match/problems/385/question/v1/bcb0b651-128c-4961-9551-336d3b212cf2_____1___12____.png","problemName":"bcb0b651-128c-4961-9551-336d3b212cf2_____1___12____.png","choices":[{"label":"1","dir":"2185","path":"puzzle_match/choices/385/2185/choice/v1/73ee88be-d3ea-4d01-a9d9-afac48c721cc_____1___12_____1____.png","name":"73ee88be-d3ea-4d01-a9d9-afac48c721cc_____1___12_____1____.png"},{"label":"2","dir":"2186","path":"puzzle_match/choices/385/2186/choice/v1/3fe3fcc0-7319-45b6-b4b1-2238340ddb80_____1___12_____2.png","name":"3fe3fcc0-7319-45b6-b4b1-2238340ddb80_____1___12_____2.png"},{"label":"3","dir":"2187","path":"puzzle_match/choices/385/2187/choice/v1/60338ee1-464a-4e57-a959-0ce0779c4cdb_____1___12_____3.png","name":"60338ee1-464a-4e57-a959-0ce0779c4cdb_____1___12_____3.png"},{"label":"4","dir":"2188","path":"puzzle_match/choices/385/2188/choice/v1/cbc24a73-de87-412f-9792-95d7dac8946d_____1___12_____4.png","name":"cbc24a73-de87-412f-9792-95d7dac8946d_____1___12_____4.png"}]},{"id":"386","problem":"puzzle_match/problems/386/question/v1/ee8067a4-ba49-4e2c-a6ae-28c8fb504f6e_____1___13____.png","problemName":"ee8067a4-ba49-4e2c-a6ae-28c8fb504f6e_____1___13____.png","choices":[{"label":"1","dir":"2189","path":"puzzle_match/choices/386/2189/choice/v1/c7c6bf80-55f9-4e76-b109-63b4aae3ea8c_____1___13_____1____.png","name":"c7c6bf80-55f9-4e76-b109-63b4aae3ea8c_____1___13_____1____.png"},{"label":"2","dir":"2190","path":"puzzle_match/choices/386/2190/choice/v1/1b1b1073-38b8-466e-886e-e9ddf8b994d5_____1___13_____2.png","name":"1b1b1073-38b8-466e-886e-e9ddf8b994d5_____1___13_____2.png"},{"label":"3","dir":"2191","path":"puzzle_match/choices/386/2191/choice/v1/19201b09-b665-44ac-b0a0-baee1d8ad6da_____1___13_____3.png","name":"19201b09-b665-44ac-b0a0-baee1d8ad6da_____1___13_____3.png"},{"label":"4","dir":"2192","path":"puzzle_match/choices/386/2192/choice/v1/1a963f94-e8a3-40b2-960f-44d4cf79d90b_____1___13_____4.png","name":"1a963f94-e8a3-40b2-960f-44d4cf79d90b_____1___13_____4.png"}]},{"id":"387","problem":"puzzle_match/problems/387/question/v1/af87f5b3-3e42-42ca-ad19-3c0626b6aec7_____1___14____.png","problemName":"af87f5b3-3e42-42ca-ad19-3c0626b6aec7_____1___14____.png","choices":[{"label":"1","dir":"2193","path":"puzzle_match/choices/387/2193/choice/v1/761749cd-6127-4eee-a5ad-2722009f1ff3_____1___14_____1____.png","name":"761749cd-6127-4eee-a5ad-2722009f1ff3_____1___14_____1____.png"},{"label":"2","dir":"2194","path":"puzzle_match/choices/387/2194/choice/v1/540315e6-b718-4071-8775-fe3d4f41a319_____1___14_____2.png","name":"540315e6-b718-4071-8775-fe3d4f41a319_____1___14_____2.png"},{"label":"3","dir":"2195","path":"puzzle_match/choices/387/2195/choice/v1/2ce5042a-2515-4b08-89fa-6aae696411cd_____1___14_____3.png","name":"2ce5042a-2515-4b08-89fa-6aae696411cd_____1___14_____3.png"},{"label":"4","dir":"2196","path":"puzzle_match/choices/387/2196/choice/v1/d95c7d16-acad-4630-ad82-39d5c3ba6e5d_____1___14_____4.png","name":"d95c7d16-acad-4630-ad82-39d5c3ba6e5d_____1___14_____4.png"}]},{"id":"388","problem":"puzzle_match/problems/388/question/v1/f183fe6b-aeb2-4c3a-9de2-956b32ebf39e_____1___15____.png","problemName":"f183fe6b-aeb2-4c3a-9de2-956b32ebf39e_____1___15____.png","choices":[{"label":"1","dir":"2197","path":"puzzle_match/choices/388/2197/choice/v1/9fd6f059-1c51-440e-a348-858aaff850b0_____1___15_____1____.png","name":"9fd6f059-1c51-440e-a348-858aaff850b0_____1___15_____1____.png"},{"label":"2","dir":"2198","path":"puzzle_match/choices/388/2198/choice/v1/7423d7ce-9812-41d7-93ac-5ee6d83f9e8c_____1___15_____2.png","name":"7423d7ce-9812-41d7-93ac-5ee6d83f9e8c_____1___15_____2.png"},{"label":"3","dir":"2199","path":"puzzle_match/choices/388/2199/choice/v1/97c8549b-cca3-4bb5-b844-c36b89747b65_____1___15_____3.png","name":"97c8549b-cca3-4bb5-b844-c36b89747b65_____1___15_____3.png"},{"label":"4","dir":"2200","path":"puzzle_match/choices/388/2200/choice/v1/357b263d-1dee-467c-b0d0-958ed3e31975_____1___15_____4.png","name":"357b263d-1dee-467c-b0d0-958ed3e31975_____1___15_____4.png"}]},{"id":"389","problem":"puzzle_match/problems/389/question/v1/628bc4a4-0953-41ca-8ad9-f584916d558c_____1___16____.png","problemName":"628bc4a4-0953-41ca-8ad9-f584916d558c_____1___16____.png","choices":[{"label":"1","dir":"2201","path":"puzzle_match/choices/389/2201/choice/v1/1c256640-0bcf-46a0-9826-a72c7733eff6_____1___16_____1____.png","name":"1c256640-0bcf-46a0-9826-a72c7733eff6_____1___16_____1____.png"},{"label":"2","dir":"2202","path":"puzzle_match/choices/389/2202/choice/v1/fa8f818d-27db-49d0-9a29-c893c99e67c1_____1___16_____2.png","name":"fa8f818d-27db-49d0-9a29-c893c99e67c1_____1___16_____2.png"},{"label":"3","dir":"2203","path":"puzzle_match/choices/389/2203/choice/v1/363de0dc-140c-463c-babc-3990668fcd6b_____1___16_____3.png","name":"363de0dc-140c-463c-babc-3990668fcd6b_____1___16_____3.png"},{"label":"4","dir":"2204","path":"puzzle_match/choices/389/2204/choice/v1/369c5848-86a9-4b1f-8f5a-d74d76d3dfe4_____1___16_____4.png","name":"369c5848-86a9-4b1f-8f5a-d74d76d3dfe4_____1___16_____4.png"}]},{"id":"390","problem":"puzzle_match/problems/390/question/v1/9963f6f0-c1ee-48fd-bbb2-707bc7bc35d1_____1___17____.png","problemName":"9963f6f0-c1ee-48fd-bbb2-707bc7bc35d1_____1___17____.png","choices":[{"label":"1","dir":"2205","path":"puzzle_match/choices/390/2205/choice/v1/f9f02d6d-316c-4a59-92c4-f655ca396a26_____1___17_____1____.png","name":"f9f02d6d-316c-4a59-92c4-f655ca396a26_____1___17_____1____.png"},{"label":"2","dir":"2206","path":"puzzle_match/choices/390/2206/choice/v1/71e6f494-53b9-4e9b-bff5-1e68704d894c_____1___17_____2.png","name":"71e6f494-53b9-4e9b-bff5-1e68704d894c_____1___17_____2.png"},{"label":"3","dir":"2207","path":"puzzle_match/choices/390/2207/choice/v1/b6b4f686-7d64-464d-9aec-3ef2c7d070d9_____1___17_____3.png","name":"b6b4f686-7d64-464d-9aec-3ef2c7d070d9_____1___17_____3.png"},{"label":"4","dir":"2208","path":"puzzle_match/choices/390/2208/choice/v1/ddc4f101-c8a8-4b1b-9a93-11009de9a3c8_____1___17_____4.png","name":"ddc4f101-c8a8-4b1b-9a93-11009de9a3c8_____1___17_____4.png"}]},{"id":"391","problem":"puzzle_match/problems/391/question/v1/fb230ab1-ccd7-4b1c-a9d4-0d7d6669e9c9_____1___18____.png","problemName":"fb230ab1-ccd7-4b1c-a9d4-0d7d6669e9c9_____1___18____.png","choices":[{"label":"1","dir":"2209","path":"puzzle_match/choices/391/2209/choice/v1/62ca76b3-5f65-4610-85e5-eb789123e823_____1___18_____1____.png","name":"62ca76b3-5f65-4610-85e5-eb789123e823_____1___18_____1____.png"},{"label":"2","dir":"2210","path":"puzzle_match/choices/391/2210/choice/v1/3bd7ded7-7c71-4f3f-8c8e-39802a02fb10_____1___18_____2.png","name":"3bd7ded7-7c71-4f3f-8c8e-39802a02fb10_____1___18_____2.png"},{"label":"3","dir":"2211","path":"puzzle_match/choices/391/2211/choice/v1/469b03b0-2af0-4b65-a152-db62ed09482b_____1___18_____3.png","name":"469b03b0-2af0-4b65-a152-db62ed09482b_____1___18_____3.png"},{"label":"4","dir":"2212","path":"puzzle_match/choices/391/2212/choice/v1/5ed4dffc-360d-4c24-b20b-f5ba27070ba1_____1___18_____4.png","name":"5ed4dffc-360d-4c24-b20b-f5ba27070ba1_____1___18_____4.png"}]},{"id":"392","problem":"puzzle_match/problems/392/question/v1/b01ee0bb-f003-4813-839e-3c8ca22b80ce_____1___19____.png","problemName":"b01ee0bb-f003-4813-839e-3c8ca22b80ce_____1___19____.png","choices":[{"label":"1","dir":"2213","path":"puzzle_match/choices/392/2213/choice/v1/63ef429f-46f8-417a-9797-531144691a7a_____1___19_____1____.png","name":"63ef429f-46f8-417a-9797-531144691a7a_____1___19_____1____.png"},{"label":"2","dir":"2214","path":"puzzle_match/choices/392/2214/choice/v1/245de342-2b6a-4bce-8d5f-d4f0e7b26a41_____1___19_____2.png","name":"245de342-2b6a-4bce-8d5f-d4f0e7b26a41_____1___19_____2.png"},{"label":"3","dir":"2215","path":"puzzle_match/choices/392/2215/choice/v1/1a6b858f-6259-4481-8569-b0f16faae14b_____1___19_____3.png","name":"1a6b858f-6259-4481-8569-b0f16faae14b_____1___19_____3.png"},{"label":"4","dir":"2216","path":"puzzle_match/choices/392/2216/choice/v1/e16dab75-a7f3-4865-af96-032a4943b66f_____1___19_____4.png","name":"e16dab75-a7f3-4865-af96-032a4943b66f_____1___19_____4.png"}]},{"id":"393","problem":"puzzle_match/problems/393/question/v1/f9ed7da9-2dac-4962-b603-d437d240632a_____1___20____.png","problemName":"f9ed7da9-2dac-4962-b603-d437d240632a_____1___20____.png","choices":[{"label":"1","dir":"2217","path":"puzzle_match/choices/393/2217/choice/v1/15635eb5-3265-4aea-9f53-ade0aebc0a42_____1___20_____1____.png","name":"15635eb5-3265-4aea-9f53-ade0aebc0a42_____1___20_____1____.png"},{"label":"2","dir":"2218","path":"puzzle_match/choices/393/2218/choice/v1/cbcaa3cc-32b2-4e9b-a045-b916b7d32047_____1___20_____2.png","name":"cbcaa3cc-32b2-4e9b-a045-b916b7d32047_____1___20_____2.png"},{"label":"3","dir":"2219","path":"puzzle_match/choices/393/2219/choice/v1/236f1660-4942-4fd5-8760-6ca11d6e40d6_____1___20_____3.png","name":"236f1660-4942-4fd5-8760-6ca11d6e40d6_____1___20_____3.png"},{"label":"4","dir":"2220","path":"puzzle_match/choices/393/2220/choice/v1/1751a45e-941b-4fe0-8aea-a77170b0f8a7_____1___20_____4.png","name":"1751a45e-941b-4fe0-8aea-a77170b0f8a7_____1___20_____4.png"}]},{"id":"394","problem":"puzzle_match/problems/394/question/v1/ce4dbf0e-8139-49ea-81c5-cf2d966b934c_____2___11____.png","problemName":"ce4dbf0e-8139-49ea-81c5-cf2d966b934c_____2___11____.png","choices":[{"label":"1","dir":"2221","path":"puzzle_match/choices/394/2221/choice/v1/3ca92e14-1dd6-40f4-9f07-35b85bca30a2_____2___11_____1____.png","name":"3ca92e14-1dd6-40f4-9f07-35b85bca30a2_____2___11_____1____.png"},{"label":"2","dir":"2222","path":"puzzle_match/choices/394/2222/choice/v1/fa6c13fa-5515-431d-afc0-eb203a8b2ea4_____2___11_____2.png","name":"fa6c13fa-5515-431d-afc0-eb203a8b2ea4_____2___11_____2.png"},{"label":"3","dir":"2223","path":"puzzle_match/choices/394/2223/choice/v1/0e849cda-18da-4361-b0d3-4c4addb42267_____2___11_____3.png","name":"0e849cda-18da-4361-b0d3-4c4addb42267_____2___11_____3.png"},{"label":"4","dir":"2224","path":"puzzle_match/choices/394/2224/choice/v1/61c5fcce-7747-4eec-96ae-1bbf65946f46_____2___11_____4.png","name":"61c5fcce-7747-4eec-96ae-1bbf65946f46_____2___11_____4.png"}]},{"id":"395","problem":"puzzle_match/problems/395/question/v1/3458386d-304f-4ff2-9212-d6b7b5bf3dc4_____2___12____.png","problemName":"3458386d-304f-4ff2-9212-d6b7b5bf3dc4_____2___12____.png","choices":[{"label":"1","dir":"2225","path":"puzzle_match/choices/395/2225/choice/v1/949cc219-795d-4d94-8786-1ce2fc6827da_____2___12_____1____.png","name":"949cc219-795d-4d94-8786-1ce2fc6827da_____2___12_____1____.png"},{"label":"2","dir":"2226","path":"puzzle_match/choices/395/2226/choice/v1/96155855-31a4-4493-9a50-6617eb86e824_____2___12_____2.png","name":"96155855-31a4-4493-9a50-6617eb86e824_____2___12_____2.png"},{"label":"3","dir":"2227","path":"puzzle_match/choices/395/2227/choice/v1/f0777f01-9d61-4d0c-8be5-ace6b050629b_____2___12_____3.png","name":"f0777f01-9d61-4d0c-8be5-ace6b050629b_____2___12_____3.png"},{"label":"4","dir":"2228","path":"puzzle_match/choices/395/2228/choice/v1/d12114e6-0b2e-47f8-9bb8-d6bbdee217f6_____2___12_____4.png","name":"d12114e6-0b2e-47f8-9bb8-d6bbdee217f6_____2___12_____4.png"}]},{"id":"396","problem":"puzzle_match/problems/396/question/v1/8e579077-993e-40db-8cb1-143dd80f658a_____2___13____.png","problemName":"8e579077-993e-40db-8cb1-143dd80f658a_____2___13____.png","choices":[{"label":"1","dir":"2229","path":"puzzle_match/choices/396/2229/choice/v1/11fa753f-aef4-4626-8abf-fe46e7607ec9_____2___13_____1____.png","name":"11fa753f-aef4-4626-8abf-fe46e7607ec9_____2___13_____1____.png"},{"label":"2","dir":"2230","path":"puzzle_match/choices/396/2230/choice/v1/dbd9a59f-00f9-4b8a-9d98-b60ab304a76b_____2___13_____2.png","name":"dbd9a59f-00f9-4b8a-9d98-b60ab304a76b_____2___13_____2.png"},{"label":"3","dir":"2231","path":"puzzle_match/choices/396/2231/choice/v1/910e4bb4-17f1-4b5f-9135-216a347a3cf7_____2___13_____3.png","name":"910e4bb4-17f1-4b5f-9135-216a347a3cf7_____2___13_____3.png"},{"label":"4","dir":"2232","path":"puzzle_match/choices/396/2232/choice/v1/31ce35ca-b7e8-4bca-9481-9a19e18b4fbe_____2___13_____4.png","name":"31ce35ca-b7e8-4bca-9481-9a19e18b4fbe_____2___13_____4.png"}]},{"id":"397","problem":"puzzle_match/problems/397/question/v1/29239498-fdf0-4e8c-9605-75bb2397e565_____2___14____.png","problemName":"29239498-fdf0-4e8c-9605-75bb2397e565_____2___14____.png","choices":[{"label":"1","dir":"2233","path":"puzzle_match/choices/397/2233/choice/v1/7c9362a6-fe36-41e3-a76d-6757904aec9b_____2___14_____1____.png","name":"7c9362a6-fe36-41e3-a76d-6757904aec9b_____2___14_____1____.png"},{"label":"2","dir":"2234","path":"puzzle_match/choices/397/2234/choice/v1/15cf44f3-8bbf-471f-9c3f-5addd4fceba5_____2___14_____2.png","name":"15cf44f3-8bbf-471f-9c3f-5addd4fceba5_____2___14_____2.png"},{"label":"3","dir":"2235","path":"puzzle_match/choices/397/2235/choice/v1/7cc6d623-380b-436d-8dc6-ac02704f3faa_____2___14_____3.png","name":"7cc6d623-380b-436d-8dc6-ac02704f3faa_____2___14_____3.png"},{"label":"4","dir":"2236","path":"puzzle_match/choices/397/2236/choice/v1/698bb5cf-c795-46f6-8c97-aa393cd2f203_____2___14_____4.png","name":"698bb5cf-c795-46f6-8c97-aa393cd2f203_____2___14_____4.png"}]},{"id":"398","problem":"puzzle_match/problems/398/question/v1/421f3283-a121-42a6-b0f1-01405c0394d4_____2___15____.png","problemName":"421f3283-a121-42a6-b0f1-01405c0394d4_____2___15____.png","choices":[{"label":"1","dir":"2237","path":"puzzle_match/choices/398/2237/choice/v1/f11cc3ae-3557-4d7f-a4de-53e9d9e0b1d9_____2___15_____1____.png","name":"f11cc3ae-3557-4d7f-a4de-53e9d9e0b1d9_____2___15_____1____.png"},{"label":"2","dir":"2238","path":"puzzle_match/choices/398/2238/choice/v1/78c47bf0-5dd7-45ac-b040-fdeebe9eddbf_____2___15_____2.png","name":"78c47bf0-5dd7-45ac-b040-fdeebe9eddbf_____2___15_____2.png"},{"label":"3","dir":"2239","path":"puzzle_match/choices/398/2239/choice/v1/081c73f3-ce7f-405f-bc05-0be91435448f_____2___15_____3.png","name":"081c73f3-ce7f-405f-bc05-0be91435448f_____2___15_____3.png"},{"label":"4","dir":"2240","path":"puzzle_match/choices/398/2240/choice/v1/1eacc2be-bfc3-42c2-ad10-dcef589354cd_____2___15_____4.png","name":"1eacc2be-bfc3-42c2-ad10-dcef589354cd_____2___15_____4.png"}]},{"id":"399","problem":"puzzle_match/problems/399/question/v1/09d99981-2fb8-4ff4-8395-eacc3ee7428f_____2___16____.png","problemName":"09d99981-2fb8-4ff4-8395-eacc3ee7428f_____2___16____.png","choices":[{"label":"1","dir":"2241","path":"puzzle_match/choices/399/2241/choice/v1/b01521ca-a2f7-4546-8df5-deaedfa6f1aa_____2___16_____1____.png","name":"b01521ca-a2f7-4546-8df5-deaedfa6f1aa_____2___16_____1____.png"},{"label":"2","dir":"2242","path":"puzzle_match/choices/399/2242/choice/v1/43f546a9-ad7f-4f35-b9a3-42ccb5c4845e_____2___16_____2.png","name":"43f546a9-ad7f-4f35-b9a3-42ccb5c4845e_____2___16_____2.png"},{"label":"3","dir":"2243","path":"puzzle_match/choices/399/2243/choice/v1/f724a2e4-b86e-4c83-bcf2-c15ca31e48e5_____2___16_____3.png","name":"f724a2e4-b86e-4c83-bcf2-c15ca31e48e5_____2___16_____3.png"},{"label":"4","dir":"2244","path":"puzzle_match/choices/399/2244/choice/v1/cd7869cc-911b-48de-bcae-6282459c00ab_____2___16_____4.png","name":"cd7869cc-911b-48de-bcae-6282459c00ab_____2___16_____4.png"}]},{"id":"400","problem":"puzzle_match/problems/400/question/v1/dca5859e-a752-4bdb-a301-ffbf2b417e13_____2___17____.png","problemName":"dca5859e-a752-4bdb-a301-ffbf2b417e13_____2___17____.png","choices":[{"label":"1","dir":"2245","path":"puzzle_match/choices/400/2245/choice/v1/7528af05-60f2-4338-8be9-7f85df18d518_____2___17_____1____.png","name":"7528af05-60f2-4338-8be9-7f85df18d518_____2___17_____1____.png"},{"label":"2","dir":"2246","path":"puzzle_match/choices/400/2246/choice/v1/f978bd23-ef26-452d-9ece-1ca272b4b098_____2___17_____2.png","name":"f978bd23-ef26-452d-9ece-1ca272b4b098_____2___17_____2.png"},{"label":"3","dir":"2247","path":"puzzle_match/choices/400/2247/choice/v1/66dd4c8a-bfd9-4723-aca4-daf023c5b041_____2___17_____3.png","name":"66dd4c8a-bfd9-4723-aca4-daf023c5b041_____2___17_____3.png"},{"label":"4","dir":"2248","path":"puzzle_match/choices/400/2248/choice/v1/1339124f-574a-48e5-95e0-c04d7c6b6812_____2___17_____4.png","name":"1339124f-574a-48e5-95e0-c04d7c6b6812_____2___17_____4.png"}]},{"id":"401","problem":"puzzle_match/problems/401/question/v1/95f3f3e6-d823-4d37-9fd5-8ce565dd7841_____2___18____.png","problemName":"95f3f3e6-d823-4d37-9fd5-8ce565dd7841_____2___18____.png","choices":[{"label":"1","dir":"2249","path":"puzzle_match/choices/401/2249/choice/v1/d57b4159-f5d2-4400-9d90-6156424172a9_____2___18_____1____.png","name":"d57b4159-f5d2-4400-9d90-6156424172a9_____2___18_____1____.png"},{"label":"2","dir":"2250","path":"puzzle_match/choices/401/2250/choice/v1/47876b92-f2cc-406a-9e9b-3d988ba4fc18_____2___18_____2.png","name":"47876b92-f2cc-406a-9e9b-3d988ba4fc18_____2___18_____2.png"},{"label":"3","dir":"2251","path":"puzzle_match/choices/401/2251/choice/v1/2de59310-3af0-4b4d-b1d7-b2f26eaae44f_____2___18_____3.png","name":"2de59310-3af0-4b4d-b1d7-b2f26eaae44f_____2___18_____3.png"},{"label":"4","dir":"2252","path":"puzzle_match/choices/401/2252/choice/v1/73c97dae-238d-4fb7-82bd-d24c6f1594f8_____2___18_____4.png","name":"73c97dae-238d-4fb7-82bd-d24c6f1594f8_____2___18_____4.png"}]},{"id":"402","problem":"puzzle_match/problems/402/question/v1/98cbcf7a-2d6b-4343-8b3f-3dd41d6c15bc_____2___19____.png","problemName":"98cbcf7a-2d6b-4343-8b3f-3dd41d6c15bc_____2___19____.png","choices":[{"label":"1","dir":"2253","path":"puzzle_match/choices/402/2253/choice/v1/4c6431f1-98ac-4f6d-a8de-0ceb1b562953_____2___19_____1____.png","name":"4c6431f1-98ac-4f6d-a8de-0ceb1b562953_____2___19_____1____.png"},{"label":"2","dir":"2254","path":"puzzle_match/choices/402/2254/choice/v1/8758e848-d0f4-44f2-9eed-3d5fc3dacc39_____2___19_____2.png","name":"8758e848-d0f4-44f2-9eed-3d5fc3dacc39_____2___19_____2.png"},{"label":"3","dir":"2255","path":"puzzle_match/choices/402/2255/choice/v1/e0432fa5-75d0-4fa5-b45b-706c40b7dba9_____2___19_____3.png","name":"e0432fa5-75d0-4fa5-b45b-706c40b7dba9_____2___19_____3.png"},{"label":"4","dir":"2256","path":"puzzle_match/choices/402/2256/choice/v1/3994de8f-c587-430c-a2b7-63ff6ac7b244_____2___19_____4.png","name":"3994de8f-c587-430c-a2b7-63ff6ac7b244_____2___19_____4.png"}]},{"id":"403","problem":"puzzle_match/problems/403/question/v1/a997c234-10f0-44a0-8929-d82a1617a868_____2___20____.png","problemName":"a997c234-10f0-44a0-8929-d82a1617a868_____2___20____.png","choices":[{"label":"1","dir":"2257","path":"puzzle_match/choices/403/2257/choice/v1/537b7983-11d6-4ff0-b756-491e134b2f74_____2___20_____1____.png","name":"537b7983-11d6-4ff0-b756-491e134b2f74_____2___20_____1____.png"},{"label":"2","dir":"2258","path":"puzzle_match/choices/403/2258/choice/v1/426c84d2-6eac-4175-b4e7-ce00fe5e4ca5_____2___20_____2.png","name":"426c84d2-6eac-4175-b4e7-ce00fe5e4ca5_____2___20_____2.png"},{"label":"3","dir":"2259","path":"puzzle_match/choices/403/2259/choice/v1/3bf890a1-be94-415d-8345-8aaf47dd0f96_____2___20_____3.png","name":"3bf890a1-be94-415d-8345-8aaf47dd0f96_____2___20_____3.png"},{"label":"4","dir":"2260","path":"puzzle_match/choices/403/2260/choice/v1/aee73819-8670-4282-b542-cfa4d9decdeb_____2___20_____4.png","name":"aee73819-8670-4282-b542-cfa4d9decdeb_____2___20_____4.png"}]},{"id":"404","problem":"puzzle_match/problems/404/question/v1/5bed54f8-679d-4699-86e8-bc941587a6ea_____3___11____.png","problemName":"5bed54f8-679d-4699-86e8-bc941587a6ea_____3___11____.png","choices":[{"label":"1","dir":"2261","path":"puzzle_match/choices/404/2261/choice/v1/193efa81-033d-4de1-825a-781b5d222424_____3___11_____1____.png","name":"193efa81-033d-4de1-825a-781b5d222424_____3___11_____1____.png"},{"label":"2","dir":"2262","path":"puzzle_match/choices/404/2262/choice/v1/27860dbf-78fb-47b4-ba88-7d22cc045c76_____3___11_____2.png","name":"27860dbf-78fb-47b4-ba88-7d22cc045c76_____3___11_____2.png"},{"label":"3","dir":"2263","path":"puzzle_match/choices/404/2263/choice/v1/5dcf42e2-c04e-4d14-b31d-e51ec688230f_____3___11_____3.png","name":"5dcf42e2-c04e-4d14-b31d-e51ec688230f_____3___11_____3.png"},{"label":"4","dir":"2264","path":"puzzle_match/choices/404/2264/choice/v1/65ce2a88-7b84-4c65-a553-ee8346023a93_____3___11_____4.png","name":"65ce2a88-7b84-4c65-a553-ee8346023a93_____3___11_____4.png"}]},{"id":"405","problem":"puzzle_match/problems/405/question/v1/7967cd9f-39a2-4ff6-8a09-26dc76e384bf_____3___12____.png","problemName":"7967cd9f-39a2-4ff6-8a09-26dc76e384bf_____3___12____.png","choices":[{"label":"1","dir":"2265","path":"puzzle_match/choices/405/2265/choice/v1/13ff48b7-d8a5-4f5c-8ede-cece257c0c89_____3___12_____1____.png","name":"13ff48b7-d8a5-4f5c-8ede-cece257c0c89_____3___12_____1____.png"},{"label":"2","dir":"2266","path":"puzzle_match/choices/405/2266/choice/v1/5d7d7a13-fb0c-4d67-8fa8-8ff54eef5a24_____3___12_____2.png","name":"5d7d7a13-fb0c-4d67-8fa8-8ff54eef5a24_____3___12_____2.png"},{"label":"3","dir":"2267","path":"puzzle_match/choices/405/2267/choice/v1/742b369d-d341-423c-a7b5-65f572e1109a_____3___12_____3.png","name":"742b369d-d341-423c-a7b5-65f572e1109a_____3___12_____3.png"},{"label":"4","dir":"2268","path":"puzzle_match/choices/405/2268/choice/v1/e2eb6523-3892-42a9-83db-98f4b7ba5d74_____3___12_____4.png","name":"e2eb6523-3892-42a9-83db-98f4b7ba5d74_____3___12_____4.png"}]},{"id":"406","problem":"puzzle_match/problems/406/question/v1/f8302585-234c-4a69-a68e-ce14d45d7398_____3___13____.png","problemName":"f8302585-234c-4a69-a68e-ce14d45d7398_____3___13____.png","choices":[{"label":"1","dir":"2269","path":"puzzle_match/choices/406/2269/choice/v1/81d01232-0fef-45f5-90b9-bd8c72cdc727_____3___13_____1____.png","name":"81d01232-0fef-45f5-90b9-bd8c72cdc727_____3___13_____1____.png"},{"label":"2","dir":"2270","path":"puzzle_match/choices/406/2270/choice/v1/8fd5e502-d570-4c24-b3e5-3f647d449b08_____3___13_____2.png","name":"8fd5e502-d570-4c24-b3e5-3f647d449b08_____3___13_____2.png"},{"label":"3","dir":"2271","path":"puzzle_match/choices/406/2271/choice/v1/594ebb28-57ea-4f9b-9f4f-dce62e18725d_____3___13_____3.png","name":"594ebb28-57ea-4f9b-9f4f-dce62e18725d_____3___13_____3.png"},{"label":"4","dir":"2272","path":"puzzle_match/choices/406/2272/choice/v1/49bccb5f-023d-46a7-bda8-d1e25839371a_____3___13_____4.png","name":"49bccb5f-023d-46a7-bda8-d1e25839371a_____3___13_____4.png"}]},{"id":"407","problem":"puzzle_match/problems/407/question/v1/574ca884-ab3a-428f-8159-6055b8a9c2d1_____3___14____.png","problemName":"574ca884-ab3a-428f-8159-6055b8a9c2d1_____3___14____.png","choices":[{"label":"1","dir":"2273","path":"puzzle_match/choices/407/2273/choice/v1/6d3f535e-ff18-4676-b52e-c588736406b3_____3___14_____1____.png","name":"6d3f535e-ff18-4676-b52e-c588736406b3_____3___14_____1____.png"},{"label":"2","dir":"2274","path":"puzzle_match/choices/407/2274/choice/v1/cfd1c996-fe24-48cb-9fe8-321d7c72d7c8_____3___14_____2.png","name":"cfd1c996-fe24-48cb-9fe8-321d7c72d7c8_____3___14_____2.png"},{"label":"3","dir":"2275","path":"puzzle_match/choices/407/2275/choice/v1/2ab977bc-c9db-4d32-a820-28638caf7940_____3___14_____3.png","name":"2ab977bc-c9db-4d32-a820-28638caf7940_____3___14_____3.png"},{"label":"4","dir":"2276","path":"puzzle_match/choices/407/2276/choice/v1/2c170a22-e06a-40e2-9621-4ea3ed4fb424_____3___14_____4.png","name":"2c170a22-e06a-40e2-9621-4ea3ed4fb424_____3___14_____4.png"}]},{"id":"408","problem":"puzzle_match/problems/408/question/v1/d02b0f54-640a-4f96-b58f-eeeb45556f56_____3___15____.png","problemName":"d02b0f54-640a-4f96-b58f-eeeb45556f56_____3___15____.png","choices":[{"label":"1","dir":"2277","path":"puzzle_match/choices/408/2277/choice/v1/ae893ba6-efe4-41a6-b98d-ce8f320d370e_____3___15_____1____.png","name":"ae893ba6-efe4-41a6-b98d-ce8f320d370e_____3___15_____1____.png"},{"label":"2","dir":"2278","path":"puzzle_match/choices/408/2278/choice/v1/caf091aa-e18d-409f-928c-5cffd43aacd8_____3___15_____2.png","name":"caf091aa-e18d-409f-928c-5cffd43aacd8_____3___15_____2.png"},{"label":"3","dir":"2279","path":"puzzle_match/choices/408/2279/choice/v1/15f27340-3308-41db-8958-78308ac67785_____3___15_____3.png","name":"15f27340-3308-41db-8958-78308ac67785_____3___15_____3.png"},{"label":"4","dir":"2280","path":"puzzle_match/choices/408/2280/choice/v1/d970cb08-b5fa-4388-a3b5-0296209be89e_____3___15_____4.png","name":"d970cb08-b5fa-4388-a3b5-0296209be89e_____3___15_____4.png"}]},{"id":"409","problem":"puzzle_match/problems/409/question/v1/85b3e7a8-7495-4249-8f41-b3a8aa963e04_____3___16____.png","problemName":"85b3e7a8-7495-4249-8f41-b3a8aa963e04_____3___16____.png","choices":[{"label":"1","dir":"2281","path":"puzzle_match/choices/409/2281/choice/v1/dc8d862f-d06f-4f4e-912e-c91955405bbe_____3___16_____1____.png","name":"dc8d862f-d06f-4f4e-912e-c91955405bbe_____3___16_____1____.png"},{"label":"2","dir":"2282","path":"puzzle_match/choices/409/2282/choice/v1/cf07a282-3cdb-4301-9d3d-6eccdc4b189e_____3___16_____2.png","name":"cf07a282-3cdb-4301-9d3d-6eccdc4b189e_____3___16_____2.png"},{"label":"3","dir":"2283","path":"puzzle_match/choices/409/2283/choice/v1/8116a606-dd4e-4937-8e0e-d0a3fb92e808_____3___16_____3.png","name":"8116a606-dd4e-4937-8e0e-d0a3fb92e808_____3___16_____3.png"},{"label":"4","dir":"2284","path":"puzzle_match/choices/409/2284/choice/v1/9bf8b3d0-56e6-4ead-ab54-82ff5771401f_____3___16_____4.png","name":"9bf8b3d0-56e6-4ead-ab54-82ff5771401f_____3___16_____4.png"}]},{"id":"410","problem":"puzzle_match/problems/410/question/v1/5540c7ef-debd-453a-bc38-0ac2734b9d31_____3___17____.png","problemName":"5540c7ef-debd-453a-bc38-0ac2734b9d31_____3___17____.png","choices":[{"label":"1","dir":"2285","path":"puzzle_match/choices/410/2285/choice/v1/1452d6b3-c786-444d-896f-916a169f6f76_____3___17_____1____.png","name":"1452d6b3-c786-444d-896f-916a169f6f76_____3___17_____1____.png"},{"label":"2","dir":"2286","path":"puzzle_match/choices/410/2286/choice/v1/10fa3b25-c326-44ce-8277-c3b1835db067_____3___17_____2.png","name":"10fa3b25-c326-44ce-8277-c3b1835db067_____3___17_____2.png"},{"label":"3","dir":"2287","path":"puzzle_match/choices/410/2287/choice/v1/ba9215d2-b36c-480b-a034-633b425e228a_____3___17_____3.png","name":"ba9215d2-b36c-480b-a034-633b425e228a_____3___17_____3.png"},{"label":"4","dir":"2288","path":"puzzle_match/choices/410/2288/choice/v1/6870c6d3-b04f-416e-915e-1bd7af52aa82_____3___17_____4.png","name":"6870c6d3-b04f-416e-915e-1bd7af52aa82_____3___17_____4.png"}]},{"id":"411","problem":"puzzle_match/problems/411/question/v1/05726da5-6c92-4fd3-a8b6-4cdb89a6d913_____3___18____.png","problemName":"05726da5-6c92-4fd3-a8b6-4cdb89a6d913_____3___18____.png","choices":[{"label":"1","dir":"2289","path":"puzzle_match/choices/411/2289/choice/v1/b3f8e457-790f-41f9-9a4c-bf24742fb7ba_____3___18_____1____.png","name":"b3f8e457-790f-41f9-9a4c-bf24742fb7ba_____3___18_____1____.png"},{"label":"2","dir":"2290","path":"puzzle_match/choices/411/2290/choice/v1/f8d8114c-c124-486e-8bba-8fd76b314cdf_____3___18_____2.png","name":"f8d8114c-c124-486e-8bba-8fd76b314cdf_____3___18_____2.png"},{"label":"3","dir":"2291","path":"puzzle_match/choices/411/2291/choice/v1/66dcbe21-02f0-419b-b6ea-8ae88a08f698_____3___18_____3.png","name":"66dcbe21-02f0-419b-b6ea-8ae88a08f698_____3___18_____3.png"},{"label":"4","dir":"2292","path":"puzzle_match/choices/411/2292/choice/v1/0ee9a430-be9e-4da7-9a67-928bf6e27c5a_____3___18_____4.png","name":"0ee9a430-be9e-4da7-9a67-928bf6e27c5a_____3___18_____4.png"}]},{"id":"412","problem":"puzzle_match/problems/412/question/v1/b9c447e5-5a6c-4b81-b5c4-a2fea7a5052a_____3___19____.png","problemName":"b9c447e5-5a6c-4b81-b5c4-a2fea7a5052a_____3___19____.png","choices":[{"label":"1","dir":"2293","path":"puzzle_match/choices/412/2293/choice/v1/fca0530f-2ebe-4af6-b1fe-cbab0ebc26f2_____3___19_____1____.png","name":"fca0530f-2ebe-4af6-b1fe-cbab0ebc26f2_____3___19_____1____.png"},{"label":"2","dir":"2294","path":"puzzle_match/choices/412/2294/choice/v1/b5869e40-c7b4-4d65-b283-4c84928e52d5_____3___19_____2.png","name":"b5869e40-c7b4-4d65-b283-4c84928e52d5_____3___19_____2.png"},{"label":"3","dir":"2295","path":"puzzle_match/choices/412/2295/choice/v1/38807e06-e4bb-460a-94fc-b04dfc6e507c_____3___19_____3.png","name":"38807e06-e4bb-460a-94fc-b04dfc6e507c_____3___19_____3.png"},{"label":"4","dir":"2296","path":"puzzle_match/choices/412/2296/choice/v1/211369a8-ef9b-4b73-a1d2-264e1d12714a_____3___19_____4.png","name":"211369a8-ef9b-4b73-a1d2-264e1d12714a_____3___19_____4.png"}]},{"id":"413","problem":"puzzle_match/problems/413/question/v1/4f35a24b-5993-4f02-a9b0-4ee5f62e5dd3_____3___20____.png","problemName":"4f35a24b-5993-4f02-a9b0-4ee5f62e5dd3_____3___20____.png","choices":[{"label":"1","dir":"2297","path":"puzzle_match/choices/413/2297/choice/v1/cebaacda-55bc-45b4-b73a-bbe46fb544b0_____3___20_____1____.png","name":"cebaacda-55bc-45b4-b73a-bbe46fb544b0_____3___20_____1____.png"},{"label":"2","dir":"2298","path":"puzzle_match/choices/413/2298/choice/v1/72593759-c85d-4f4d-8bc8-c5af41384c07_____3___20_____2.png","name":"72593759-c85d-4f4d-8bc8-c5af41384c07_____3___20_____2.png"},{"label":"3","dir":"2299","path":"puzzle_match/choices/413/2299/choice/v1/e903e652-59f9-4f82-937f-780a57dbf541_____3___20_____3.png","name":"e903e652-59f9-4f82-937f-780a57dbf541_____3___20_____3.png"},{"label":"4","dir":"2300","path":"puzzle_match/choices/413/2300/choice/v1/9625b82a-8a58-461d-98d0-aaf67b9b8170_____3___20_____4.png","name":"9625b82a-8a58-461d-98d0-aaf67b9b8170_____3___20_____4.png"}]}];
+    const EXPECTED_LABELS = "1234";
+    const storeKey = "puzzleMatchReview.v1";
+    const state = JSON.parse(localStorage.getItem(storeKey) || "{}");
+    const list = document.getElementById("list");
+    const search = document.getElementById("search");
+    const filter = document.getElementById("filter");
+    const count = document.getElementById("count");
+
+    function save() {
+      localStorage.setItem(storeKey, JSON.stringify(state));
+      updateCount();
+    }
+
+    function recordFor(id) {
+      if (!state[id]) state[id] = { status: "", note: "" };
+      return state[id];
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[ch]));
+    }
+
+    function visibleItems() {
+      const q = search.value.trim();
+      const f = filter.value;
+      return DATA.filter(item => {
+        const rec = recordFor(item.id);
+        if (q && !item.id.includes(q)) return false;
+        if (f === "unchecked" && rec.status) return false;
+        if (f === "ok" && rec.status !== "ok") return false;
+        if (f === "issue" && rec.status !== "issue") return false;
+        return true;
+      });
+    }
+
+    function updateCount() {
+      const total = DATA.length;
+      const ok = DATA.filter(item => recordFor(item.id).status === "ok").length;
+      const issue = DATA.filter(item => recordFor(item.id).status === "issue").length;
+      const unchecked = total - ok - issue;
+      const visible = document.querySelectorAll(".problem-card:not(.hidden)").length || visibleItems().length;
+      count.textContent = `${visible}/${total} visible, ${unchecked} unchecked, ${ok} OK, ${issue} issue`;
+    }
+
+    function warnFor(item) {
+      const messages = [];
+      if (!item.problem) messages.push("Missing problem image");
+      if (item.choices.length !== 4) messages.push(`Choice count is ${item.choices.length}`);
+      const labels = item.choices.map(choice => choice.label).join("");
+      if (labels !== EXPECTED_LABELS) messages.push(`Choice labels are ${labels || "empty"}`);
+      if (item.choices.some(choice => !choice.path)) messages.push("Missing choice image");
+      return messages.join(", ");
+    }
+
+    function render() {
+      list.innerHTML = DATA.map((item, index) => {
+        const rec = recordFor(item.id);
+        const warning = warnFor(item);
+        const choices = item.choices.map(choice => `
+          <section class="choice">
+            <div class="choice-title">
+              <span class="choice-label">${escapeHtml(choice.label)}</span>
+              <span class="file-name" title="${escapeHtml(choice.name)}">${escapeHtml(choice.name)}</span>
+            </div>
+            <a class="image-box" href="${escapeHtml(choice.path)}" target="_blank">
+              ${choice.path ? `<img loading="lazy" src="${escapeHtml(choice.path)}" alt="Problem ${escapeHtml(item.id)} option ${escapeHtml(choice.label)}" />` : "No image"}
+            </a>
+          </section>
+        `).join("");
+
+        return `
+          <article class="problem-card" id="p-${escapeHtml(item.id)}" data-id="${escapeHtml(item.id)}" data-index="${index}">
+            <section>
+              <div class="problem-head">
+                <span class="pid">#${escapeHtml(item.id)}</span>
+                <span class="file-name" title="${escapeHtml(item.problemName)}">${escapeHtml(item.problemName)}</span>
+              </div>
+              <a class="image-box problem" href="${escapeHtml(item.problem)}" target="_blank">
+                ${item.problem ? `<img loading="lazy" src="${escapeHtml(item.problem)}" alt="Problem ${escapeHtml(item.id)}" />` : "No image"}
+              </a>
+            </section>
+            <section class="choices">${choices}</section>
+            <aside class="review-panel">
+              <div class="status">
+                <button class="ok ${rec.status === "ok" ? "active" : ""}" data-status="ok" data-id="${escapeHtml(item.id)}">OK</button>
+                <button class="issue ${rec.status === "issue" ? "active" : ""}" data-status="issue" data-id="${escapeHtml(item.id)}">Issue</button>
+              </div>
+              <textarea data-note="${escapeHtml(item.id)}" placeholder="Note">${escapeHtml(rec.note)}</textarea>
+              <div class="jump">
+                <button data-prev="${escapeHtml(item.id)}">Prev</button>
+                <button data-next="${escapeHtml(item.id)}">Next</button>
+              </div>
+              <div class="flag ${warning ? "warn" : ""}">${escapeHtml(warning)}</div>
+            </aside>
+          </article>
+        `;
+      }).join("");
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const ids = new Set(visibleItems().map(item => item.id));
+      document.querySelectorAll(".problem-card").forEach(card => {
+        card.classList.toggle("hidden", !ids.has(card.dataset.id));
+      });
+      updateCount();
+    }
+
+    list.addEventListener("click", event => {
+      const statusButton = event.target.closest("[data-status]");
+      if (statusButton) {
+        const id = statusButton.dataset.id;
+        const rec = recordFor(id);
+        rec.status = rec.status === statusButton.dataset.status ? "" : statusButton.dataset.status;
+        save();
+        render();
+        document.getElementById(`p-${id}`)?.scrollIntoView({ block: "center" });
+        return;
+      }
+
+      const prev = event.target.closest("[data-prev]");
+      const next = event.target.closest("[data-next]");
+      if (prev || next) {
+        const id = (prev || next).dataset.prev || (prev || next).dataset.next;
+        const index = DATA.findIndex(item => item.id === id);
+        const target = DATA[index + (next ? 1 : -1)];
+        if (target) document.getElementById(`p-${target.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+
+    list.addEventListener("input", event => {
+      const note = event.target.closest("[data-note]");
+      if (note) {
+        recordFor(note.dataset.note).note = note.value;
+        save();
+      }
+    });
+
+    search.addEventListener("input", applyFilters);
+    filter.addEventListener("change", applyFilters);
+
+    document.getElementById("export").addEventListener("click", () => {
+      const rows = [["problem_id", "status", "note"]];
+      DATA.forEach(item => {
+        const rec = recordFor(item.id);
+        rows.push([item.id, rec.status, rec.note]);
+      });
+      const csv = rows.map(row => row.map(value => `"${String(value ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "puzzle_match_review.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key !== "j" && event.key !== "k") return;
+      const cards = [...document.querySelectorAll(".problem-card:not(.hidden)")];
+      const current = cards.findIndex(card => card.getBoundingClientRect().top >= 0);
+      const nextIndex = Math.max(0, Math.min(cards.length - 1, current + (event.key === "j" ? 1 : -1)));
+      cards[nextIndex]?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    render();
+  </script>
+</body>
+</html>
